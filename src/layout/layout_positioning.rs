@@ -157,7 +157,7 @@ mod tests {
 
         let rect = Foo.rect(
             &(),
-            &LayoutSizing::from_page_size(Vec2::ZERO, 1.0, 256.0, Insets::new(0.0)),
+            &LayoutSizing::from_page_size(Vec2::ZERO, 1.0, 256.0, Insets::new(0.0, 0.0 , 0.0, 0.0)),
         );
 
         assert_eq!(
@@ -187,7 +187,7 @@ mod tests {
         assert_eq!(
             Foo.origin(
                 &(),
-                &LayoutSizing::from_page_size(Vec2::ZERO, 0.0, 0.0, Insets::new(0.0))
+                &LayoutSizing::from_page_size(Vec2::ZERO, 0.0, 0.0, Insets::new(0.0, 0.0, 0.0, 0.0))
             ),
             Origin::TopCenter
         )

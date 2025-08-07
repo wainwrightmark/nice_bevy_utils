@@ -7,17 +7,20 @@ use serde::{de::DeserializeOwned, Serialize};
 use crate::TrackableResource;
 
 #[derive(Debug, Default)]
-pub (crate) struct TrackedResourcePlugin<
+pub(crate) struct TrackedResourcePlugin<
     T: Resource + Serialize + DeserializeOwned + TrackableResource,
 > {
     phantom: PhantomData<T>,
-    default_value: T
+    default_value: T,
 }
 
-impl<T: Resource + Serialize + DeserializeOwned + TrackableResource>
-    TrackedResourcePlugin<T>
-{
-    pub (crate) fn new(default_value: T) -> Self { Self { phantom: PhantomData, default_value } }
+impl<T: Resource + Serialize + DeserializeOwned + TrackableResource> TrackedResourcePlugin<T> {
+    pub(crate) fn new(default_value: T) -> Self {
+        Self {
+            phantom: PhantomData,
+            default_value,
+        }
+    }
 
     fn track_changes(mut pkv: ResMut<PkvStore>, data: Res<T>) {
         if data.is_changed() {
@@ -30,7 +33,7 @@ impl<T: Resource + Serialize + DeserializeOwned + TrackableResource>
     }
 }
 
-impl<T: Resource +  Serialize + DeserializeOwned + TrackableResource + Clone> Plugin
+impl<T: Resource + Serialize + DeserializeOwned + TrackableResource + Clone> Plugin
     for TrackedResourcePlugin<T>
 {
     fn build(&self, app: &mut App) {
