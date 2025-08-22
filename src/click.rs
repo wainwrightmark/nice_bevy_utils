@@ -187,7 +187,7 @@ fn handle_mouse_clicks(
         .max_by(|(_, g1, _, _), (_, g2, _, _)| g1.translation().z.total_cmp(&g2.translation().z))
     {
         //info!("Event Found");
-        events.send(ClickEvent {
+        events.write(ClickEvent {
             on_click: component.on_click.clone(),
             input_device: InputDevice::Mouse,
             click_phase,
@@ -308,7 +308,7 @@ fn handle_touches(
             })
         {
             //info!("Event Found");
-            events.send(ClickEvent {
+            events.write(ClickEvent {
                 on_click: component.on_click.clone(),
                 input_device: InputDevice::Touch,
                 click_phase,
@@ -389,8 +389,8 @@ fn convert_screen_to_world_position(
     screen_pos: Vec2,
     q_camera: &Query<(&Camera, &GlobalTransform)>,
 ) -> Option<Vec2> {
-    let (camera, camera_transform) = q_camera.single();
-    camera.viewport_to_world_2d(camera_transform, screen_pos)
+    let (camera, camera_transform) = q_camera.single().ok()?;
+    camera.viewport_to_world_2d(camera_transform, screen_pos).ok()
 }
 
 fn get_cursor_position(

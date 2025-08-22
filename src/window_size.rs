@@ -10,7 +10,7 @@ impl Plugin for WindowSizePlugin {
         app.init_resource::<WindowSize>();
 
         app.add_systems(Update, handle_window_resized);
-        #[cfg(feature="bevy_ui")]
+        #[cfg(feature = "bevy_ui")]
         app.add_systems(
             PreUpdate,
             touch_text_2d_on_window_size_changed.run_if(|ws: Res<WindowSize>| ws.is_changed()),
@@ -67,7 +67,7 @@ impl<'w> From<&'w Window> for WindowSize {
 impl FromWorld for WindowSize {
     fn from_world(world: &mut World) -> Self {
         let mut query = world.query_filtered::<&Window, With<PrimaryWindow>>();
-        let window = query.single(world);
+        let window = query.single(world).unwrap();
 
         window.into()
     }
@@ -80,24 +80,26 @@ pub fn handle_window_resized(
     mut window_size: ResMut<WindowSize>,
 ) {
     for _ in window_resized_events.read() {
-        let window = window_query.single();
-        if window_size.set_if_neq(window.into()) {
-            info!("1 Window Resized: {window_size:?}")
+        if let Ok(window) = window_query.single() {
+            if window_size.set_if_neq(window.into()) {
+                info!("1 Window Resized: {window_size:?}")
+            }
         }
     }
 
     for _ in window_scale_factor_events.read() {
-        let window = window_query.single();
-        if window_size.set_if_neq(window.into()) {
-            info!("1 Scale factor changed: {window_size:?}")
+        if let Ok(window) = window_query.single() {
+            if window_size.set_if_neq(window.into()) {
+                info!("1 Scale factor changed: {window_size:?}")
+            }
         }
     }
 }
 
-#[cfg(feature="bevy_ui")]
+#[cfg(feature = "bevy_ui")]
 fn touch_text_2d_on_window_size_changed(
     ws: Res<WindowSize>,
-    mut query: Query<&mut bevy::text::Text2dBounds>,
+    mut query: Query<&mut bevy::text::TextBounds>,
 ) {
     if ws.is_changed() {
         for mut x in query.iter_mut() {

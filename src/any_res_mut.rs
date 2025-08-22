@@ -12,6 +12,8 @@ pub struct TestResMut<'a, T> {
     pub value: &'a mut T,
     pub added: bool,
     pub last_changed: Option<Tick>,
+    pub last_added: Tick,
+    pub changed_by: bevy::ecs::change_detection::MaybeLocation,
 }
 
 impl<'a, T: Resource> AnyResMut<T> for TestResMut<'a, T> {}
@@ -57,6 +59,14 @@ impl<'a, T> DetectChangesMut for TestResMut<'a, T> {
     fn bypass_change_detection(&mut self) -> &mut Self::Inner {
         self.value
     }
+
+    fn set_added(&mut self) {
+        self.added = true;
+    }
+
+    fn set_last_added(&mut self, last_added: Tick) {
+        self.last_added = last_added;
+    }
 }
 
 impl<'a, T> DetectChanges for TestResMut<'a, T> {
@@ -70,6 +80,14 @@ impl<'a, T> DetectChanges for TestResMut<'a, T> {
 
     fn last_changed(&self) -> bevy::ecs::component::Tick {
         Tick::new(0)
+    }
+
+    fn added(&self) -> Tick {
+        self.last_added
+    }
+
+    fn changed_by(&self) -> bevy::ecs::change_detection::MaybeLocation {
+        self.changed_by
     }
 }
 

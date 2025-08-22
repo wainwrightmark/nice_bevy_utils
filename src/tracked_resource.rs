@@ -55,7 +55,7 @@ impl<T: Resource + Serialize + DeserializeOwned + TrackableResource + Clone> Plu
                 match e {
                     NotFound => self.default_value.clone(),
                     _ => {
-                        error!("Failed to read {}: {}", type_name::<T>(), e);
+                        bevy::log::error!("Failed to read {}: {}", type_name::<T>(), e);
                         self.default_value.clone()
                     }
                 }
